@@ -20,14 +20,14 @@ Zbuduj backend asystenta, który analizuje dokumenty biznesowe (faktury, umowy, 
 
 **Co powinno znaleźć się w Twoim projekcie?**
 
-1. Moduł `config.py` – jedno miejsce konfiguracji, wartości wczytywane z `.env` przez `python-dotenv`:
-   - `OPENAI_API_KEY` – klucz API (`str | None`). Brak klucza **nie może** wywołać błędu przy imporcie modułu ani w testach jednostkowych. Błąd ma się pojawić dopiero wtedy, gdy ktoś spróbuje utworzyć prawdziwego klienta API,
-   - `MODEL` – nazwa modelu (`str`), wartość domyślna np. `gpt-4o-mini`,
-   - `REQUEST_TIMEOUT` – timeout jednego wywołania w sekundach (`float`),
-   - `MAX_RETRIES` – maksymalna liczba ponowień (`int`),
-   - `CONTEXT_WINDOW` – rozmiar okna kontekstu modelu w tokenach (`int`),
-   - `MAX_OUTPUT_TOKENS` – limit tokenów odpowiedzi (`int`),
-   - `MONTHLY_BUDGET_USD` – miesięczny budżet (`float`),
+1. Moduł `config.py`: jedno miejsce konfiguracji, wartości wczytywane z `.env` przez `python-dotenv`:
+   - `OPENAI_API_KEY`: klucz API (`str | None`). Brak klucza **nie może** wywołać błędu przy imporcie modułu ani w testach jednostkowych. Błąd ma się pojawić dopiero wtedy, gdy ktoś spróbuje utworzyć prawdziwego klienta API,
+   - `MODEL`: nazwa modelu (`str`), wartość domyślna np. `gpt-4o-mini`,
+   - `REQUEST_TIMEOUT`: timeout jednego wywołania w sekundach (`float`),
+   - `MAX_RETRIES`: maksymalna liczba ponowień (`int`),
+   - `CONTEXT_WINDOW`: rozmiar okna kontekstu modelu w tokenach (`int`),
+   - `MAX_OUTPUT_TOKENS`: limit tokenów odpowiedzi (`int`),
+   - `MONTHLY_BUDGET_USD`: miesięczny budżet (`float`),
    - cennik modeli: koszt w USD za 1 000 000 tokenów wejściowych i za 1 000 000 tokenów wyjściowych, osobno dla każdego obsługiwanego modelu.
 
    Do repozytorium dołącz `.env.example` ze wszystkimi kluczami i pustymi lub przykładowymi wartościami. Prawdziwy `.env` dodaj do `.gitignore`.
@@ -63,7 +63,7 @@ Zbuduj backend asystenta, który analizuje dokumenty biznesowe (faktury, umowy, 
 
      Data jest **zawsze** przekazywana jako argument. `CostTracker` nie korzysta z `date.today()`.
 
-6. Moduł `fake_client.py` – atrapa klienta API do lokalnego uruchamiania i testów:
+6. Moduł `fake_client.py`: atrapa klienta API do lokalnego uruchamiania i testów:
    - własne wyjątki: `RateLimitError` (odpowiednik HTTP 429), `ServerError` (5xx), `APITimeoutError`, `AuthenticationError` (401), `BadRequestError` (400),
    - klasa `FakeLLMClient(script: list)`, gdzie `script` to kolejne zachowania: odpowiedź do zwrócenia albo wyjątek do rzucenia,
    - metoda `create(messages: list[dict], model: str, timeout: float, max_tokens: int)`, która zwraca obiekt odpowiedzi z polami `text` (`str`) i `usage` (`{"input_tokens": int, "output_tokens": int}`) i zapamiętuje liczbę wywołań oraz argumenty ostatniego wywołania.
@@ -82,7 +82,7 @@ Zbuduj backend asystenta, który analizuje dokumenty biznesowe (faktury, umowy, 
      - zapisuje rzeczywisty koszt z `usage` w `CostTracker`,
    - `AssistantAnswer` (dataclass) ma pola: `text` (`str`), `usage` (`dict`), `cost_usd` (`float`), `prompt_version` (`str`), `was_trimmed` (`bool`).
 
-8. Skrypt `main.py`, który domyślnie (bez klucza API) uruchamia asystenta na `FakeLLMClient` dla 2–3 przykładowych dokumentów i wypisuje odpowiedzi oraz raport kosztów za ustaloną datę. Z flagą `--real` korzysta z prawdziwego API (wtedy wymaga klucza w `.env`).
+8. Skrypt `main.py`, który domyślnie (bez klucza API) uruchamia asystenta na `FakeLLMClient` dla 2-3 przykładowych dokumentów i wypisuje odpowiedzi oraz raport kosztów za ustaloną datę. Z flagą `--real` korzysta z prawdziwego API (wtedy wymaga klucza w `.env`).
 
 9. Katalog `tests/` z testami `pytest`:
    - testy jednostkowe w plikach `tests/test_*.py` używające `unittest.mock` (`MagicMock`, `side_effect`, `call_args`) i/lub `pytest-mock` (`mocker.patch`),
@@ -99,11 +99,11 @@ Zbuduj backend asystenta, który analizuje dokumenty biznesowe (faktury, umowy, 
 - Wyjątki mają czytelne komunikaty (np. nazwa brakującego parametru, liczba wykonanych prób, kwota przekroczenia budżetu).
 - **Krok dalej: zaprojektuj harness ewaluacyjny dla LLM.** Przygotuj w `tests/evals/` zestaw co najmniej 5 przypadków testowych (dokument, pytanie, oczekiwane fakty, np. kwota brutto, NIP, termin płatności) zapisanych w pliku danych (`tests/evals/cases.json`). Wspólny klient do prawdziwego API udostępnij w `conftest.py` jako fixture. Gdy w środowisku nie ma klucza API, fixture pomija testy (`pytest.skip`). Każdy test eval sprawdza, czy odpowiedź modelu zawiera oczekiwane fakty, a na koniec przebiegu wypisuje podsumowanie: liczbę zaliczonych przypadków i łączny koszt przebiegu. Testy eval uruchamiasz wyłącznie jawnie (`pytest -m eval`) i nigdy nie są częścią domyślnego `pytest`.
 
-:bulb: **Podpowiedź:**  
+**Podpowiedź:**  
 Doczytaj, jak w `pytest` rejestruje się własne markery i jak wybiera się lub wyklucza testy opcją `-m`. Zobacz też, jak zbudowane są gotowe frameworki ewaluacyjne: jak opisują przypadki testowe (dane wejściowe + oczekiwany wynik) i jak liczą metryki. Twój harness może być ich bardzo uproszczoną wersją.
 Zajrzyj tutaj:  
-[pytest – How to mark test functions with attributes](https://docs.pytest.org/en/stable/how-to/mark.html)  
-[OpenAI Evals – repozytorium i dokumentacja](https://github.com/openai/evals)
+[pytest: How to mark test functions with attributes](https://docs.pytest.org/en/stable/how-to/mark.html)  
+[OpenAI Evals: repozytorium i dokumentacja](https://github.com/openai/evals)
 
 
 **Co powinieneś zrobić?**
@@ -131,16 +131,16 @@ Zajrzyj tutaj:
 
 **Twoje rozwiązanie powinno składać się z:**
 
-- `config.py` i `.env.example` – konfiguracja, cennik i ładowanie sekretów,
-- `prompt_templates.py` – `PromptTemplate`, rejestr i wersje promptów,
-- `message_builder.py` – `build_messages()`,
-- `tokens.py` – `TokenEstimator`, `trim_text_to_tokens()`, `trim_history()`, `fits_in_context()`,
-- `costs.py` – `calculate_cost()`, `estimate_cost()`, `CostTracker`,
-- `fake_client.py` – atrapa klienta API, wyjątki i adapter prawdziwego SDK,
-- `client.py` – `DocumentAssistantClient` z `call_api_with_retry()` i `ask()`,
-- `main.py` – demonstracja działania na atrapie (i opcjonalnie na prawdziwym API),
-- `data/` – przykładowe dokumenty,
-- `tests/` – testy jednostkowe (`test_*.py`) oraz `tests/evals/` z `conftest.py`, `cases.json` i testami oznaczonymi `@pytest.mark.eval`,
+- `config.py` i `.env.example`: konfiguracja, cennik i ładowanie sekretów,
+- `prompt_templates.py`: `PromptTemplate`, rejestr i wersje promptów,
+- `message_builder.py`: `build_messages()`,
+- `tokens.py`: `TokenEstimator`, `trim_text_to_tokens()`, `trim_history()`, `fits_in_context()`,
+- `costs.py`: `calculate_cost()`, `estimate_cost()`, `CostTracker`,
+- `fake_client.py`: atrapa klienta API, wyjątki i adapter prawdziwego SDK,
+- `client.py`: `DocumentAssistantClient` z `call_api_with_retry()` i `ask()`,
+- `main.py`: demonstracja działania na atrapie (i opcjonalnie na prawdziwym API),
+- `data/`: przykładowe dokumenty,
+- `tests/`: testy jednostkowe (`test_*.py`) oraz `tests/evals/` z `conftest.py`, `cases.json` i testami oznaczonymi `@pytest.mark.eval`,
 - `pyproject.toml` (zależności i konfiguracja `pytest`), `requirements.txt` i `.gitignore` (z wpisem `.env`),
 - `README.md` z opisem projektu, instrukcją uruchomienia (`main.py`, testy jednostkowe, testy eval) i krótkim opisem przyjętej architektury.
 
